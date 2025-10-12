@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
+from sqlalchemy import text  # Add this import
 import os
 
 from app.database import get_db, engine, Base
@@ -48,7 +49,7 @@ async def root():
 async def health_check(db: Session = Depends(get_db)):
     """Health check endpoint"""
     try:
-        db.execute("SELECT 1")
+        db.execute(text("SELECT 1"))  # Fixed: wrapped in text()
         return {"status": "healthy", "database": "connected"}
     except Exception as e:
         return {"status": "unhealthy", "error": str(e)}
